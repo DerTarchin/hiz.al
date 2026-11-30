@@ -84,6 +84,8 @@ let pendingAutoCopyText = "";
 const COPY_IDLE_MS = 500;
 let dismissedExactKey = null;
 let suppressSiteBlurCommit = false;
+/** Pointer went down on the password or copy control, so the field blur is not a commit. */
+let resultPointerActive = false;
 /** Version chosen before a site row exists; applied on first generate for that site. */
 let pendingSiteVersion = null;
 let kdfWorker = null;
@@ -244,6 +246,7 @@ phraseInput.addEventListener("input", () => {
 });
 
 phraseInput.addEventListener("blur", () => {
+  if (resultPointerActive) return;
   window.clearTimeout(idleGenerateTimer);
   void onCredentialsCommit(null, { implicit: true });
 });
@@ -295,7 +298,7 @@ function syncSiteClear() {
 }
 
 siteInput.addEventListener("blur", (event) => {
-  if (suppressSiteBlurCommit) return;
+  if (suppressSiteBlurCommit || resultPointerActive) return;
   const next = event.relatedTarget;
   if (next instanceof Node && menuList.contains(next)) return;
   if (next === siteClearBtn) return;
@@ -334,6 +337,19 @@ function onPasswordTap() {
 }
 
 copyButton.addEventListener("click", copyPasswordManually);
+
+function armResultPointer() {
+  resultPointerActive = true;
+}
+
+function clearResultPointer() {
+  resultPointerActive = false;
+}
+
+passwordEl.addEventListener("pointerdown", armResultPointer);
+copyButton.addEventListener("pointerdown", armResultPointer);
+document.addEventListener("pointerup", clearResultPointer, true);
+document.addEventListener("pointercancel", clearResultPointer, true);
 
 passwordEl.addEventListener("click", onPasswordTap);
 

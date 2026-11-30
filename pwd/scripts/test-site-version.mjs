@@ -4,12 +4,12 @@
  *
  *   node scripts/test-site-version.mjs
  */
-import { chromium } from "playwright";
-import { maskPasswordForDisplay } from "../mask-display.js";
-import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { maskPasswordForDisplay } from "../mask-display.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const types = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", json: "application/json", png: "image/png" };
@@ -149,6 +149,14 @@ await setPhrase("test-passphrase");
 await setSite("amazon");
 check(await password() === maskPasswordForDisplay(AMAZON_V1), "amazon v1");
 check(await label() === "v1" && !(await page.locator("#version").isDisabled()), "label enabled at v1");
+
+await page.click("#site");
+await page.click("#password");
+check(await page.locator("#password").textContent() === AMAZON_V1, "first click reveals while the site field is focused");
+await page.waitForTimeout(400);
+check(await page.locator("#password").textContent() === AMAZON_V1, "reveal survives the site field blur");
+await page.click("#password");
+check(await page.locator("#password").textContent() === maskPasswordForDisplay(AMAZON_V1), "second click hides again");
 
 console.log("Dropdown");
 await page.click("#version");
