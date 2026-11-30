@@ -475,6 +475,7 @@ html.passphrase-locked.passphrase-sealed #phrase {
 }
 
 .password {
+  --password-size: 1.12rem;
   flex: 1;
   min-width: 0;
   min-height: 2.75rem;
@@ -483,12 +484,49 @@ html.passphrase-locked.passphrase-sealed #phrase {
   display: flex;
   align-items: center;
   font-family: var(--mono);
-  font-size: 1.12rem;
+  font-size: var(--password-size);
   letter-spacing: 0.03em;
   line-height: 1.35;
   overflow-wrap: anywhere;
   user-select: all;
   cursor: pointer;
+}
+
+.password:not(.pending):not(.locked) .password__value {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.03em;
+  letter-spacing: 0;
+}
+
+.password:not(.pending):not(.locked) .password__char {
+  display: flex;
+  flex: 0 0 1ch;
+  align-items: center;
+  justify-content: center;
+  width: 1ch;
+  min-width: 1ch;
+  letter-spacing: 0;
+}
+
+.password:not(.pending):not(.locked) .password__glyph {
+  background: linear-gradient(
+    135deg,
+    var(--accent-copy-start) 0%,
+    var(--accent-copy-end) 50%,
+    var(--accent-copy-start) 100%
+  );
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: copy-gradient-flow 2.2s ease-in-out infinite;
+}
+
+.password:not(.pending):not(.locked) .password__mask .password__glyph {
+  transform: scale(0.7);
+  opacity: 0.5;
 }
 
 .password.pending {
@@ -713,7 +751,8 @@ input:focus-visible {
     transition: none;
   }
 
-  .copy-btn.is-copied .copy-btn__label {
+  .copy-btn.is-copied .copy-btn__label,
+  .password:not(.pending):not(.locked) .password__glyph {
     animation: none;
     background-size: 100% 100%;
   }

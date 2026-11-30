@@ -1,11 +1,12 @@
 import {
-  DEFAULT_SITE_VERSION,
-  FORMAT_VERSION,
-  deriveMasterKey,
-  normalizePassphrase,
-  normalizeSiteVersion,
-  passwordFromMaster,
+    DEFAULT_SITE_VERSION,
+    FORMAT_VERSION,
+    deriveMasterKey,
+    normalizePassphrase,
+    normalizeSiteVersion,
+    passwordFromMaster,
 } from "./derive.js";
+import { passwordDisplayHtml } from "./mask-display.js";
 import { mountPassphraseFingerprint, passphraseFingerprintHash } from "./passphrase-fingerprint.js";
 import { buildMenu, cleanHostInput, loadSiteCatalog, matchHighlightRange, rowForInput } from "./sites.js";
 
@@ -77,6 +78,7 @@ let pendingDerive = null;
 let copyWhenReady = false;
 let generateSerial = 0;
 let passwordText = "";
+let passwordRevealed = false;
 let lastAutoCopiedPassword = "";
 let pendingAutoCopyText = "";
 const COPY_IDLE_MS = 500;
@@ -307,6 +309,12 @@ form.addEventListener("keydown", (event) => {
   void onCredentialsCommit();
 });
 
+function syncPasswordDisplay() {
+  if (!passwordText) return;
+  passwordEl.classList.toggle("revealed", passwordRevealed);
+  passwordEl.innerHTML = passwordDisplayHtml(passwordText, { revealed: passwordRevealed });
+}
+
 function copyPasswordManually() {
   if (passwordText && !passwordEl.classList.contains("pending")) {
     void copyPassword(passwordText);
@@ -317,6 +325,10 @@ function onPasswordTap() {
   if (passwordEl.classList.contains("locked")) {
     if (keyIsLocked() && !unlockPromise) void unlockAndGenerate({ copy: true });
     return;
+  }
+  if (passwordText && !passwordEl.classList.contains("pending")) {
+    passwordRevealed = !passwordRevealed;
+    syncPasswordDisplay();
   }
   copyPasswordManually();
 }
@@ -608,7 +620,9 @@ function showPasswordLoading() {
   setLockedResult(false);
   if (passwordEl.classList.contains("is-deriving")) return;
   passwordText = "";
+  passwordRevealed = false;
   passwordEl.textContent = "";
+  passwordEl.classList.remove("revealed");
   passwordEl.classList.remove("matrix", "matrix-shimmer");
   passwordEl.classList.add("pending", "is-deriving");
   syncCopyButton();
@@ -637,6 +651,7 @@ function clearPasswordOutput() {
   clearPasswordLoading();
   copyWhenReady = false;
   passwordText = "";
+  passwordRevealed = false;
   lastAutoCopiedPassword = "";
   pendingAutoCopyText = "";
   if (keyIsLocked()) {
@@ -644,9 +659,11 @@ function clearPasswordOutput() {
     setLockedResult(true);
     passwordEl.textContent = unlockPromise ? UNLOCKING_TEXT : LOCKED_TEXT;
     passwordEl.classList.add("pending");
+    passwordEl.classList.remove("revealed");
     return;
   }
   if (passwordEl.classList.contains("locked")) passwordEl.textContent = "";
+  passwordEl.classList.remove("revealed");
   setLockedResult(false);
   result.hidden = true;
   syncCopyButton();
@@ -690,9 +707,10 @@ async function generate({ commit = false, copy = false } = {}) {
     const password = await passwordFromMaster(master, row.key, siteVersion(row.key));
     if (serial !== generateSerial) return;
     passwordText = password;
+    passwordRevealed = false;
     result.hidden = false;
     setLockedResult(false);
-    passwordEl.textContent = password;
+    syncPasswordDisplay();
     clearPasswordLoading();
     syncCopyButton();
     if (copy || copyWhenReady) {

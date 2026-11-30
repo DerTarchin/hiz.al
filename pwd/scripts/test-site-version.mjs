@@ -5,6 +5,7 @@
  *   node scripts/test-site-version.mjs
  */
 import { chromium } from "playwright";
+import { maskPasswordForDisplay } from "../mask-display.js";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -73,7 +74,8 @@ async function password() {
 }
 
 async function waitForPassword(expected) {
-  await page.waitForFunction((want) => document.querySelector("#password").textContent === want, expected, { timeout: 30000 })
+  const masked = maskPasswordForDisplay(expected);
+  await page.waitForFunction((want) => document.querySelector("#password").textContent === want, masked, { timeout: 30000 })
     .catch(() => {});
   return page.locator("#password").textContent();
 }
@@ -145,7 +147,7 @@ check(phraseField.ignoredByExtension, "marked so the Chrome extension skips it")
 console.log("Browser matches the pinned vectors");
 await setPhrase("test-passphrase");
 await setSite("amazon");
-check(await password() === AMAZON_V1, "amazon v1");
+check(await password() === maskPasswordForDisplay(AMAZON_V1), "amazon v1");
 check(await label() === "v1" && !(await page.locator("#version").isDisabled()), "label enabled at v1");
 
 console.log("Dropdown");
@@ -153,23 +155,23 @@ await page.click("#version");
 check(JSON.stringify(await menuItems()) === JSON.stringify(["v1current*", "v2alternative"]), `lists v1 current and v2 alt (${(await menuItems()).join(", ")})`);
 if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/version-menu.png` });
 await page.locator("#version-menu button").nth(1).click();
-check(await waitForPassword(AMAZON_V2) === AMAZON_V2, "choosing v2 gives the v2 password");
+check(await waitForPassword(AMAZON_V2) === maskPasswordForDisplay(AMAZON_V2), "choosing v2 gives the v2 password");
 check(await label() === "v2" && await page.locator("#version-menu").isHidden(), "label shows v2 and the menu closed");
 
 console.log("Remembered per site");
 await setSite("wells fargo");
-check(await waitForPassword(WELLS_V1) === WELLS_V1 && await label() === "v1", "another site stays on v1");
+check(await waitForPassword(WELLS_V1) === maskPasswordForDisplay(WELLS_V1) && await label() === "v1", "another site stays on v1");
 await load();
 await setPhrase("test-passphrase");
 await setSite("amazon");
-check(await waitForPassword(AMAZON_V2) === AMAZON_V2 && await label() === "v2", "amazon is still v2 after reload");
+check(await waitForPassword(AMAZON_V2) === maskPasswordForDisplay(AMAZON_V2) && await label() === "v2", "amazon is still v2 after reload");
 await page.click("#version");
 check(JSON.stringify(await menuItems()) === JSON.stringify(["v1current", "v2alternative*", "v3"]), `menu grows by one (${(await menuItems()).join(", ")})`);
 await page.mouse.click(5, 5);
 check(await page.locator("#version-menu").isHidden(), "clicking outside closes the menu");
 await page.click("#version");
 await page.locator("#version-menu button").nth(0).click();
-check(await waitForPassword(AMAZON_V1) === AMAZON_V1 && await label() === "v1", "back to v1");
+check(await waitForPassword(AMAZON_V1) === maskPasswordForDisplay(AMAZON_V1) && await label() === "v1", "back to v1");
 const stored = await page.evaluate(() => localStorage.getItem("hizPwdSiteVersions"));
 check(stored === "{}", `v1 is not stored (${stored})`);
 
