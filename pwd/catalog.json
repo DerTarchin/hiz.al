@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2027010201,
+  "revision": 2027010202,
   "securityTierOrder": [
     "high",
     "medium",
@@ -131,6 +131,15 @@
       "aliases": [
         "cashapp"
       ],
+      "security": "high"
+    },
+    {
+      "name": "Chartly",
+      "key": "chartly",
+      "hosts": [
+        "bloob-1.tail8dcc90.ts.net"
+      ],
+      "aliases": [],
       "security": "high"
     },
     {
@@ -1691,15 +1700,6 @@
       "key": "cgsociety",
       "hosts": [
         "cgsociety.org"
-      ],
-      "aliases": [],
-      "security": "low"
-    },
-    {
-      "name": "Chartly",
-      "key": "chartly",
-      "hosts": [
-        "bloob-1.tail8dcc90.ts.net"
       ],
       "aliases": [],
       "security": "low"
