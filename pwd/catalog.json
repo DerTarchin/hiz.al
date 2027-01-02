@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2026110901,
+  "revision": 2027010201,
   "securityTierOrder": [
     "high",
     "medium",
@@ -1691,6 +1691,15 @@
       "key": "cgsociety",
       "hosts": [
         "cgsociety.org"
+      ],
+      "aliases": [],
+      "security": "low"
+    },
+    {
+      "name": "Chartly",
+      "key": "chartly",
+      "hosts": [
+        "bloob-1.tail8dcc90.ts.net"
       ],
       "aliases": [],
       "security": "low"
